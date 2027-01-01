@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>华莱士全鸡 · 今日点单</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --red:#E1251B;
+    --red-deep:#B4140C;
+    --orange:#FF7A29;
+    --gold:#FFC24B;
+    --ink:#1E1B18;
+    --ink-2:#5C554E;
+    --ink-3:#948B82;
+    --line:#EBE3DA;
+    --paper:#FFFBF6;
+    --card:#FFFFFF;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);
+    background:#F2EBE3;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .shell{max-width:520px;margin:0 auto;min-height:100vh;background:var(--paper);padding-bottom:112px;box-shadow:0 0 60px rgba(60,30,10,.08)}
+
+  .hero{
+    position:relative;overflow:hidden;
+    padding:28px 22px 76px;
+    background:
+      radial-gradient(120% 90% at 88% 0%,#FF5A33 0%,rgba(255,90,51,0) 58%),
+      linear-gradient(160deg,#E1251B 0%,#C1170F 52%,#8E0E08 100%);
+    color:#fff;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:auto -10% -1px -10%;height:44px;
+    background:var(--paper);
+    border-radius:50% 50% 0 0/100% 100% 0 0;
+  }
+  .brandline{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;color:rgba(255,255,255,.72)}
+  .brandline i{display:block;width:22px;height:1px;background:rgba(255,255,255,.5);font-style:normal}
+  .hero h1{
+    margin:14px 0 8px;font-size:40px;line-height:1.12;font-weight:900;letter-spacing:-.01em;
+    text-shadow:0 6px 24px rgba(90,0,0,.28);
+  }
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero .sub{margin:0;font-size:14px;color:rgba(255,255,255,.82);max-width:19em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:500;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
+    color:#fff;backdrop-filter:blur(4px);
+  }
+  .chip b{font-weight:700}
+  .dot{width:6px;height:6px;border-radius:50%;background:#5BE28B;box-shadow:0 0 0 3px rgba(91,226,139,.25)}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    margin:-58px 18px 0;position:relative;z-index:2;
+    background:var(--card);border-radius:var(--radius);
+    box-shadow:0 14px 34px rgba(120,60,20,.14);
+    padding:16px 6px;
+  }
+  .stat{text-align:center;position:relative}
+  .stat+.stat::before{content:"";position:absolute;left:0;top:14%;height:72%;width:1px;background:var(--line)}
+  .stat b{display:block;font-size:19px;font-weight:900;letter-spacing:-.02em}
+  .stat span{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+
+  .section{padding:26px 18px 4px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+  .sec-head h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em}
+  .sec-head h2 small{font-weight:500;font-size:12px;color:var(--ink-3);margin-left:8px;letter-spacing:.02em}
+  .sec-head .tag{font-size:11.5px;color:var(--red);font-weight:700;background:#FDECE9;padding:3px 9px;border-radius:999px}
+
+  .pick{
+    display:flex;gap:14px;align-items:center;
+    background:var(--card);border-radius:var(--radius);padding:14px;
+    border:1px solid var(--line);margin-bottom:12px;position:relative;overflow:hidden;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .pick:active{transform:scale(.988)}
+  .pick.on{border-color:var(--red);box-shadow:0 10px 26px rgba(225,37,27,.16)}
+  .pick.on::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+  .thumb{
+    flex:0 0 84px;height:84px;border-radius:14px;position:relative;overflow:hidden;
+    display:grid;place-items:center;font-size:34px;
+  }
+  .thumb.t1{background:linear-gradient(150deg,#FFD8A8,#FFB55C)}
+  .thumb.t2{background:linear-gradient(150deg,#FFC9A3,#F08A3C)}
+  .thumb.t3{background:linear-gradient(150deg,#FFE3A3,#FFB020)}
+  .pick-main{flex:1;min-width:0}
+  .pick-main h3{margin:0 0 3px;font-size:16px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-main p{margin:0;font-size:12px;color:var(--ink-3);line-height:1.5}
+  .price-row{display:flex;align-items:baseline;gap:7px;margin-top:7px}
+  .price{font-size:21px;font-weight:900;color:var(--red);letter-spacing:-.03em}
+  .price::before{content:"¥";font-size:13px;margin-right:1px}
+  .was{font-size:12px;color:var(--ink-3);text-decoration:line-through}
+  .off{font-size:11px;font-weight:700;color:#fff;background:var(--orange);padding:1px 6px;border-radius:5px}
+
+  .adder{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+  .btn-add{
+    width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--red);color:#fff;font-size:19px;line-height:1;font-weight:700;
+    display:grid;place-items:center;box-shadow:0 6px 14px rgba(225,37,27,.3);
+    transition:transform .14s ease;
+  }
+  .btn-add:active{transform:scale(.9)}
+  .qty{display:none;align-items:center;gap:8px}
+  .qty.show{display:flex}
+  .qty button{
+    width:26px;height:26px;border-radius:50%;border:1.5px solid var(--red);background:#fff;
+    color:var(--red);font-size:15px;line-height:1;font-weight:700;cursor:pointer;display:grid;place-items:center;
+  }
+  .qty .n{min-width:16px;text-align:center;font-weight:700;font-size:15px}
+
+  .plist{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .plist .row{display:flex;align-items:center;gap:12px;padding:14px 14px;border-bottom:1px solid #F4EDE6}
+  .plist .row:last-child{border-bottom:none}
+  .plist .nm{flex:1;min-width:0}
+  .plist .nm b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plist .nm span{font-size:11.5px;color:var(--ink-3)}
+  .plist .pp{text-align:right}
+  .plist .pp b{font-size:16.5px;font-weight:800;color:var(--red)}
+  .plist .pp b::before{content:"¥";font-size:11px}
+  .plist .pp s{display:block;font-size:11px;color:var(--ink-3)}
+
+  .note{
+    margin:22px 18px 0;padding:14px 16px;border-radius:14px;
+    background:linear-gradient(135deg,#FFF4E4,#FFE9D0);
+    border:1px solid #FFDFBC;font-size:12.5px;color:#8A5518;line-height:1.75;
+  }
+  .note b{color:#B45309}
+
+  .foot{margin:26px 18px 10px;padding-top:18px;border-top:1px dashed var(--line);text-align:center;font-size:11.5px;color:var(--ink-3);line-height:1.9}
+
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    max-width:520px;margin:0 auto;
+    padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+    border-top:1px solid rgba(235,227,218,.9);
+    display:flex;align-items:center;gap:14px;
+    transform:translateY(110%);transition:transform .28s cubic-bezier(.32,.72,0,1);
+  }
+  .bar.up{transform:translateY(0)}
+  .bar .sum{flex:1;min-width:0}
+  .bar .sum b{font-size:23px;font-weight:900;color:var(--red);letter-spacing:-.03em}
+  .bar .sum b::before{content:"¥";font-size:13px;margin-right:1px}
+  .bar .sum span{display:block;font-size:11px;color:var(--ink-3);margin-top:-2px}
+  .bar .go{
+    flex:0 0 auto;padding:12px 26px;border-radius:999px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#FF5A33,#E1251B);color:#fff;font-size:15px;font-weight:700;
+    box-shadow:0 10px 22px rgba(225,37,27,.32);font-family:inherit;
+  }
+  .bar .go:active{transform:scale(.97)}
+
+  .toast{
+    position:fixed;left:50%;bottom:132px;transform:translate(-50%,12px);
+    background:rgba(30,27,24,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:30;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="hero">
+    <div class="brandline"><i></i>华莱士 · 全鸡汉堡<i></i></div>
+    <h1>今天这只鸡，<br><em>脆皮现炸</em></h1>
+    <p class="sub">张槎村尾店 · 30 分钟送到手上，趁热才脆</p>
+    <div class="chips">
+      <span class="chip"><i class="dot"></i>营业中</span>
+      <span class="chip">评分 <b>4.6</b></span>
+      <span class="chip">外卖 <b>30</b> 分钟</span>
+      <span class="chip">运费 <b>¥0.7</b></span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>3亿+</b><span>门店累计售出</span></div>
+    <div class="stat"><b>800万+</b><span>脆皮全鸡销量</span></div>
+    <div class="stat"><b>¥20</b><span>起送门槛</span></div>
+  </div>
+
+  <section class="section">
+    <div class="sec-head">
+      <h2>整鸡<small>一人一只，戴上手套就开撕</small></h2>
+      <span class="tag">招牌</span>
+    </div>
+
+    <article class="pick" data-id="c1" data-name="脆皮全鸡" data-price="36.9">
+      <div class="thumb t1">🍗</div>
+      <div class="pick-main">
+        <h3>脆皮全鸡</h3>
+        <p>经典原味 · 外皮酥脆 · 整只装</p>
+        <div class="price-row"><span class="price">36.9</span></div>
+      </div>
+      <div class="adder">
+        <button class="btn-add" aria-label="增加">+</button>
+        <div class="qty"><button data-act="minus">−</button><span class="n">0</span><button data-act="plus">+</button></div>
+      </div>
+    </article>
+
+    <article class="pick" data-id="c2" data-name="蜜汁手扒鸡" data-price="36.9">
+      <div class="thumb t2">🍯</div>
+      <div class="pick-main">
+        <h3>蜜汁手扒鸡</h3>
+        <p>甜口蜜汁 · 手撕更入味 · 整只装</p>
+        <div class="price-row"><span class="price">36.9</span></div>
+      </div>
+      <div class="adder">
+        <button class="btn-add" aria-label="增加">+</button>
+        <div class="qty"><button data-act="minus">−</button><span class="n">0</span><button data-act="plus">+</button></div>
+      </div>
+    </article>
+
+    <article class="pick" data-id="c3" data-name="全鸡大满贯1人份" data-price="49.9">
+      <div class="thumb t3">🍱</div>
+      <div class="pick-main">
+        <h3>全鸡大满贯 · 1人份</h3>
+        <p>全鸡自选 + 汉堡自选 + 饮品自选</p>
+        <div class="price-row">
+          <span class="price">49.9</span>
+          <span class="was">58.8</span>
+          <span class="off">省8.9</span>
+        </div>
+      </div>
+      <div class="adder">
+        <button class="btn-add" aria-label="增加">+</button>
+        <div class="qty"><button data-act="minus">−</button><span class="n">0</span><button data-act="plus">+</button></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section">
+    <div class="sec-head">
+      <h2>拼盘<small>多人吃，单价能砍一半</small></h2>
+      <span class="tag">更划算</span>
+    </div>
+    <div class="plist">
+      <div class="row">
+        <div class="nm"><b>华华随心拼 7 件套</b><span>3 人份 · 自选搭配</span></div>
+        <div class="pp"><b>17.8</b><s>原价 56</s></div>
+      </div>
+      <div class="row">
+        <div class="nm"><b>夜宵豪华夜宵盒</b><span>3 人份 · 深夜也送</span></div>
+        <div class="pp"><b>15.9</b><s>原价 48</s></div>
+      </div>
+      <div class="row">
+        <div class="nm"><b>汉堡炸鸡丰富 3 人餐 · 32 选 5</b><span>3 人份 · 自由搭配</span></div>
+        <div class="pp"><b>26.8</b><s>原价 55</s></div>
+      </div>
+      <div class="row">
+        <div class="nm"><b>一人吃好 6 件套</b><span>1 人份 · 含鸡 + 汉堡 + 小食</span></div>
+        <div class="pp"><b>38.9</b><s>原价 62</s></div>
+      </div>
+      <div class="row">
+        <div class="nm"><b>双人随心拼</b><span>2 人份 · 汉堡 ×2 + 小食 ×4</span></div>
+        <div class="pp"><b>23.1</b><s>原价 58</s></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <b>关于价格</b>：上面列的是商品标价，整鸡两款目前没有折扣，原价即实付；拼盘折扣都在商品页直接生效。结算时还会叠加店铺满减和外卖红包，<b>最终以下单页金额为准</b>，一般比这里更低。
+  </div>
+
+  <div class="foot">
+    数据取自「华莱士·全鸡汉堡（张槎村尾店）」在售商品<br>
+    页面仅作点单参考，实际下单请以京东/外卖平台页面为准
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="sum"><b id="total">0</b><span id="count">还没选商品</span></div>
+  <button class="go" id="go">去下单</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  var cart = {};
+
+  var picks = document.querySelectorAll('.pick');
+  var bar = document.getElementById('bar');
+  var totalEl = document.getElementById('total');
+  var countEl = document.getElementById('count');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
+  }
+
+  function render(el){
+    var id = el.dataset.id;
+    var n = cart[id] ? cart[id].n : 0;
+    el.querySelector('.n').textContent = n;
+    el.classList.toggle('on', n > 0);
+    el.querySelector('.btn-add').style.display = n > 0 ? 'none' : 'grid';
+    el.querySelector('.qty').classList.toggle('show', n > 0);
+  }
+
+  function refresh(){
+    var sum = 0, cnt = 0;
+    Object.keys(cart).forEach(function(k){
+      sum += cart[k].n * cart[k].price;
+      cnt += cart[k].n;
+    });
+    totalEl.textContent = sum.toFixed(1).replace(/\.0$/, '');
+    if(cnt === 0){
+      countEl.textContent = '还没选商品';
+      bar.classList.remove('up');
+    }else{
+      countEl.textContent = cnt + ' 件 · 另加运费 ¥0.7' + (sum < 20 ? ' · 还差 ¥' + (20 - sum).toFixed(1) + ' 起送' : '');
+      bar.classList.add('up');
+    }
+  }
+
+  picks.forEach(function(el){
+    el.querySelector('.btn-add').addEventListener('click', function(){
+      cart[el.dataset.id] = {n: 1, price: parseFloat(el.dataset.price), name: el.dataset.name};
+      render(el); refresh();
+    });
+    el.querySelector('.qty').addEventListener('click', function(e){
+      var act = e.target.dataset.act;
+      if(!act) return;
+      var item = cart[el.dataset.id];
+      if(!item) return;
+      item.n += act === 'plus' ? 1 : -1;
+      if(item.n <= 0) delete cart[el.dataset.id];
+      render(el); refresh();
+    });
+  });
+
+  document.getElementById('go').addEventListener('click', function(){
+    var sum = 0, names = [];
+    Object.keys(cart).forEach(function(k){
+      sum += cart[k].n * cart[k].price;
+      names.push(cart[k].name + '×' + cart[k].n);
+    });
+    if(sum < 20){
+      toast('还差 ¥' + (20 - sum).toFixed(1) + ' 才到起送价');
+      return;
+    }
+    toast('已生成：' + names.join('、'));
+  });
+</script>
+</body>
+</html>
